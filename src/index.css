@@ -1,0 +1,74 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --color-app: var(--app-bg);
+  --color-panel: var(--app-panel);
+  --color-panel-raised: var(--app-panel-raised);
+  --color-panel-muted: var(--app-panel-muted);
+  --color-ink: var(--app-ink);
+  --color-muted: var(--app-muted);
+  --color-subtle: var(--app-subtle);
+  --color-outline: var(--app-outline);
+  --color-brand: var(--app-brand);
+}
+
+:root {
+  color-scheme: light;
+  --app-bg: #f5f7fb;
+  --app-panel: #ffffff;
+  --app-panel-raised: #ffffff;
+  --app-panel-muted: #eef1f7;
+  --app-ink: #172033;
+  --app-muted: #4b5568;
+  --app-subtle: #687386;
+  --app-outline: #d9dfeb;
+  --app-brand: #3157c8;
+  --app-focus: #5074e8;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --app-bg: #0d1422;
+  --app-panel: #151e2e;
+  --app-panel-raised: #1c2940;
+  --app-panel-muted: #222f46;
+  --app-ink: #f2f5fb;
+  --app-muted: #c2cad8;
+  --app-subtle: #9eabc0;
+  --app-outline: #34425b;
+  --app-brand: #9bb2ff;
+  --app-focus: #a8bcff;
+}
+
+@layer base {
+  html { min-width: 320px; background: var(--app-bg); }
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    overflow-x: hidden;
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    background: var(--app-bg);
+    color: var(--app-ink);
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+  h1, h2, h3, h4, h5, h6 { font-family: inherit; color: var(--app-ink); line-height: 1.2; letter-spacing: -0.025em; }
+  input, textarea, select, button { font: inherit; }
+  :focus-visible { outline: 2px solid var(--app-focus); outline-offset: 2px; }
+}
+
+/* Legacy page classes now share the single application typeface. */
+.font-montserrat, .font-sulphur, .font-redhat, .font-opensans { font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #aab4c5; border-radius: 4px; }
+:root.dark ::-webkit-scrollbar-thumb { background: #46546e; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
