@@ -1,5 +1,7 @@
-import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { useEffect } from 'react';
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import { BrowserRouter, Routes, Route, Link, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './components/Toast';
@@ -51,13 +53,41 @@ function homeForRole(role) {
 
 function HomeRedirect() {
   const { user, isAuthenticated, loading } = useAuth();
-  if (loading) return <div className="min-h-screen grid place-items-center" aria-label="Loading session"><div className="h-8 w-8 animate-spin rounded-full border-4 border-outline border-t-zinc-900" /></div>;
+  if (loading)
+    return (
+      <div className="min-h-screen grid place-items-center" aria-label="Loading session">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-outline border-t-brand" />
+      </div>
+    );
   return <Navigate to={isAuthenticated ? homeForRole(user?.role) : '/welcome'} replace />;
 }
 
 function NotFoundPage() {
-  const { user } = useAuth();
-  return <main className="grid min-h-screen place-items-center bg-app p-6 text-ink"><div className="text-center"><p className="text-sm font-semibold uppercase tracking-widest text-brand">404</p><h1 className="mt-3 text-3xl font-bold">Page not found</h1><p className="mt-2 text-muted">That EventSphere page doesn’t exist.</p><a className="mt-6 inline-flex rounded-xl bg-zinc-900 px-5 py-3 font-semibold text-white hover:bg-zinc-700 dark:bg-indigo-300 dark:text-slate-950 dark:hover:bg-indigo-200" href={homeForRole(user?.role)}>Go to your homepage</a></div></main>;
+  return (
+    <div className="flex min-h-screen flex-col">
+      <Navbar />
+      <main className="grid flex-1 place-items-center px-5 py-14 text-center">
+        <div>
+          <p className="text-8xl font-extrabold tracking-tighter text-brand">404</p>
+          <h1 className="page-title mt-5">Page not found</h1>
+          <p className="my-5 text-muted">This EventSphere link may have moved or expired.</p>
+          <Link className="btn" to="/">
+            Return home
+          </Link>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+function RouteScroll() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }, [pathname, hash]);
+  return null;
 }
 
 export default function App() {
@@ -66,6 +96,7 @@ export default function App() {
       <ToastProvider>
         <AuthProvider>
           <BrowserRouter>
+            <RouteScroll />
             <Routes>
               {/* Public Routes */}
               <Route path="/" element={<HomeRedirect />} />
@@ -74,8 +105,22 @@ export default function App() {
               <Route path="/login" element={<LoginPage />} />
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
               <Route path="/verify-otp" element={<VerifyOtpPage />} />
-              <Route path="/events" element={<ProtectedRoute allowedRoles={['user', 'organizer', 'admin']}><AllEventsPage /></ProtectedRoute>} />
-              <Route path="/events/:id" element={<ProtectedRoute allowedRoles={['user', 'organizer', 'admin']}><EventDetailsPage /></ProtectedRoute>} />
+              <Route
+                path="/events"
+                element={
+                  <ProtectedRoute allowedRoles={['user', 'organizer', 'admin']}>
+                    <AllEventsPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/events/:id"
+                element={
+                  <ProtectedRoute allowedRoles={['user', 'organizer', 'admin']}>
+                    <EventDetailsPage />
+                  </ProtectedRoute>
+                }
+              />
 
               {/* Authenticated User Routes */}
               <Route
@@ -120,7 +165,14 @@ export default function App() {
                   </ProtectedRoute>
                 }
               />
-              <Route path="/organizer/events/:id/edit" element={<ProtectedRoute allowedRoles={['organizer']}><CreateEventPage /></ProtectedRoute>} />
+              <Route
+                path="/organizer/events/:id/edit"
+                element={
+                  <ProtectedRoute allowedRoles={['organizer']}>
+                    <CreateEventPage key="edit" />
+                  </ProtectedRoute>
+                }
+              />
               <Route
                 path="/organizer/events/:id/analytics"
                 element={

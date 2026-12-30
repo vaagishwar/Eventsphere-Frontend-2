@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import { startTransition, createContext, useContext, useEffect, useState } from 'react';
 import { authApi } from '../api/authApi';
 
 const AuthContext = createContext(null);
@@ -82,13 +82,18 @@ export function AuthProvider({ children }) {
   };
 
   const logout = async () => {
+    setLoading(true);
     try {
       await authApi.logout();
     } catch {
       // Continue even if server logout error
     } finally {
-      setUser(null);
-      setToken(null);
+      // Clear the session in the same transition as the public route change.
+      startTransition(() => {
+        setUser(null);
+        setToken(null);
+        setLoading(false);
+      });
       localStorage.removeItem('eventsphere_token');
       localStorage.removeItem('eventsphere_user');
     }

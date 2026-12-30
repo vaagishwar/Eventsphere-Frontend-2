@@ -1,139 +1,98 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Calendar, Users, DollarSign, Pencil, Trash2 } from 'lucide-react';
+import { MapPin, CalendarDays, ArrowUpRight, Pencil, Trash2 } from 'lucide-react';
+import { dateTime, money } from '../utils/events';
+import EventImage from './EventImage';
 
-export default function EventCard({
-  event,
-  isOrganizerView = false,
-  totalSold,
-  revenue,
-  onDelete,
-}) {
+export default function EventCard({ event, isOrganizerView, totalSold, revenue, onDelete }) {
   if (!event) return null;
-
-  const {
-    _id,
-    title = 'Untitled Event',
-    price = 0,
-    venue = 'Venue TBA',
-    eventDate,
-    banner,
-    organizerId,
-    totalSeats = 0,
-    availableSeats = 0,
-    isApproved,
-  } = event;
-
-  // Format date nicely: "June 8, Monday, 2026"
-  const formatDate = (dateStr) => {
-    if (!dateStr) return 'Date TBA';
-    try {
-      const d = new Date(dateStr);
-      return d.toLocaleDateString('en-US', {
-        month: 'long',
-        day: 'numeric',
-        weekday: 'short',
-        year: 'numeric',
-      });
-    } catch {
-      return dateStr;
-    }
-  };
-
-  const organizerName =
-    typeof organizerId === 'object' && organizerId?.name
-      ? organizerId.name
-      : typeof organizerId === 'string'
-      ? organizerId
-      : 'Organizer';
-
-  const seatsSold = totalSold !== undefined ? totalSold : Math.max(0, totalSeats - availableSeats);
-  const eventRevenue = revenue !== undefined ? revenue : seatsSold * price;
-
+  const { _id, title, price, venue, eventDate, banner, organizerId, totalSeats, availableSeats, isApproved } =
+    event;
+  const status =
+    new Date(eventDate) <= new Date()
+      ? 'Ended'
+      : isApproved === false
+        ? 'Pending approval'
+        : availableSeats === 0
+          ? 'Sold out'
+          : isOrganizerView
+            ? 'Approved'
+            : '';
   return (
-    <div className="group border border-outline rounded-[12px] overflow-hidden bg-panel shadow-[0px_2px_4px_0px_rgba(0,0,0,0.03)] hover:shadow-lg transition-all duration-200 flex flex-col justify-between h-[340px] w-full max-w-[280px]">
-      {/* Top Banner Image */}
-      <div className="relative h-[125px] w-full bg-[#dae2fd] dark:bg-panel-muted overflow-hidden shrink-0">
-        <img
-          src={banner || '/assets/default-event.png'}
-          alt={title}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-          onError={(e) => {
-            e.target.onerror = null;
-            e.target.src = '/assets/default-event.png';
-          }}
+    <article className="group relative flex min-w-0 flex-col">
+      <div className="relative aspect-[1.85] overflow-hidden rounded-2xl bg-panel-muted">
+        <EventImage
+          src={banner}
+          className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.035]"
         />
-
-        {/* Status tag if unapproved */}
-        {isApproved === false && (
-          <span className="absolute top-2 left-2 bg-amber-500/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-full backdrop-blur-xs">
-            Pending Approval
+        {status && (
+          <span className="absolute top-3 left-3 rounded-full bg-panel/95 px-3 py-1 text-xs font-semibold">
+            {status}
           </span>
         )}
       </div>
-
-      {/* Card Content */}
-      <div className="p-4 flex-1 flex flex-col justify-between">
-        <div>
-          {/* Title & Bookmark */}
-          <div className="flex items-start justify-between gap-1 mb-1">
-            <h3 className="font-semibold text-[17px] leading-tight text-ink line-clamp-2">
-              {title}
-            </h3>
+      <div className="flex flex-1 flex-col px-1 pt-4">
+        <p className="flex items-center gap-2 text-xs font-semibold text-brand">
+          <CalendarDays size={15} />
+          {dateTime(eventDate)}
+        </p>
+        <h3 className="mt-3 line-clamp-2 text-xl font-bold">{title}</h3>
+        {organizerId?.name && <p className="mt-1 truncate text-sm text-muted">By {organizerId.name}</p>}
+        <p className="mt-2 mb-3 flex items-start gap-1.5 text-sm text-muted">
+          <MapPin size={15} className="mt-0.5 shrink-0" />
+          <span className="line-clamp-2 [overflow-wrap:anywhere]">{venue}</span>
+        </p>
+        {isOrganizerView && (
+          <div className="mt-auto mb-2 grid grid-cols-2 gap-2 text-xs text-muted">
+            <p>
+              Seats sold
+              <strong className="block text-base text-ink">
+                {totalSold} / {totalSeats}
+              </strong>
+            </p>
+            <p>
+              Paid revenue<strong className="block text-base text-ink">{money(revenue)}</strong>
+            </p>
           </div>
-
-          {/* Organizer tag */}
-          <p className="text-xs text-muted mb-2 font-medium">
-            By {organizerName}
-          </p>
-
+        )}
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
           {isOrganizerView ? (
-            <div className="space-y-1 text-xs text-muted dark:text-muted">
-              <div className="flex items-center gap-1 font-medium">
-                <Users className="w-3.5 h-3.5 text-subtle" />
-                <span>
-                  Total Seat Sold - {seatsSold}/{totalSeats}
-                </span>
+            <>
+              <Link className="text-link" to={`/organizer/events/${_id}/analytics`}>
+                Analytics <ArrowUpRight size={16} />
+              </Link>
+              <div className="flex gap-2">
+                <Link
+                  to={`/organizer/events/${_id}/edit`}
+                  aria-label={'Edit ' + title}
+                  className="icon-btn border-none bg-transparent"
+                >
+                  <Pencil size={16} />
+                </Link>
+                {onDelete && (
+                  <button
+                    onClick={() => onDelete(event)}
+                    aria-label={'Delete ' + title}
+                    className="icon-btn border-none bg-transparent text-rose-700 dark:text-rose-300"
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                )}
               </div>
-              <div className="flex items-center gap-1 font-medium">
-                <DollarSign className="w-3.5 h-3.5 text-subtle" />
-                <span>{revenue === null ? 'Revenue unavailable' : `Paid revenue - ₹${new Intl.NumberFormat('en-IN').format(eventRevenue)}`}</span>
-              </div>
-            </div>
+            </>
           ) : (
-            <div className="space-y-1 text-xs text-[#434655] dark:text-muted">
-              <div className="flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-subtle shrink-0" />
-                <span className="truncate">{formatDate(eventDate)}</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-subtle shrink-0" />
-                <span className="truncate">{venue}</span>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Bottom Price & Action */}
-        <div className="pt-3 border-t border-outline flex items-center justify-between gap-2 mt-2">
-          <div>
-              <span className="font-semibold text-lg text-ink">
-              ₹{new Intl.NumberFormat('en-IN').format(price)}
-            </span>
-          </div>
-
-          {isOrganizerView ? (
-            <div className="flex gap-1"><Link to={`/organizer/events/${_id}/edit`} aria-label={`Edit ${title}`} className="rounded-full border border-outline p-1.5 text-muted dark:border-outline dark:text-ink"><Pencil className="h-3.5 w-3.5" /></Link>{onDelete && <button onClick={() => onDelete(event)} aria-label={`Delete ${title}`} className="rounded-full border border-rose-200 p-1.5 text-rose-600 dark:border-rose-900 dark:text-rose-300"><Trash2 className="h-3.5 w-3.5" /></button>}<Link to={`/organizer/events/${_id}/analytics`} className="bg-black hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-black text-xs font-semibold px-3 py-1.5 rounded-full transition-all">Analytics</Link></div>
-          ) : (
-            <Link
-              to={`/events/${_id}`}
-              className="bg-black hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-[#eeefff] dark:text-black text-xs font-semibold px-3.5 py-1.5 rounded-full transition-all shadow-xs"
-            >
-              View details
-            </Link>
+            <>
+              <strong className="text-lg">{money(price)}</strong>
+              <Link
+                to={'/events/' + _id}
+                aria-label={'View details for ' + title}
+                className="text-link after:absolute after:inset-0 focus-visible:after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:outline-offset-4"
+              >
+                View details <ArrowUpRight size={17} />
+              </Link>
+            </>
           )}
         </div>
       </div>
-    </div>
+    </article>
   );
 }

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 199 100" fill="#191623" stroke-linejoin="round">
+  <path fill="#c7b4ff" stroke="#fffdf5" stroke-width="7" d="M6 6H193V36A14 14 0 0 0 193 64V94H6V64A14 14 0 0 0 6 36Z"/>
+  <path stroke="#191623" stroke-width="2" fill="none" d="M13 13H186V31Q160 50 186 69V87H13V69Q39 50 13 31Z"/>
+  <path stroke="#191623" stroke-width="2" stroke-dasharray="4 4" d="M144 6V94"/>
+  <path d="M50 19Q54 32 68 34Q54 36 50 48Q47 36 33 34Q47 32 50 19M118 19Q122 32 136 34Q122 36 118 48Q115 36 101 34Q115 32 118 19"/>
+  <path d="m84 16 5 10 12 2-9 8 2 12-10-6-10 6 2-12-9-8 12-2Z"/>
+  <text x="84" y="73" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="1000" letter-spacing="0.3">ADMIT ONE</text>
+  <path stroke="#191623" stroke-width="3" d="M153 21h21m-21 7h21m-21 7h18m-18 12h12m-12 9h13m-13 5h15m-15 9h21m-21 8h21"/>
+  <path stroke="#191623" d="M153 24h21m-21 8h20m-20 7h16m-16 3h14m-14 9h12m-12 14h16m-16 10h21"/>
+</svg>
